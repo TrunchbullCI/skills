@@ -1,0 +1,12 @@
+{
+  "name": "trunchbull",
+  "description": "Port and publish benchmarks to Trunchbull: hostability assessment, import strategy, local validation and publishing with the trunchbull CLI.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Trunchbull",
+    "url": "https://trunchbull.dev"
+  },
+  "homepage": "https://trunchbull.dev/docs/guides/agent-skill",
+  "license": "MIT",
+  "keywords": ["trunchbull", "benchmarks", "evals"]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "trunchbull",
+  "description": "Trunchbull skills for coding agents.",
+  "owner": {
+    "name": "Trunchbull",
+    "url": "https://trunchbull.dev"
+  },
+  "plugins": [
+    {
+      "name": "trunchbull",
+      "source": "./",
+      "description": "Port and publish benchmarks to Trunchbull: hostability assessment, import strategy, local validation and publishing with the trunchbull CLI."
+    }
+  ]
+}
