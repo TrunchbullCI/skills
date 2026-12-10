@@ -1,0 +1,4 @@
+interface:
+  display_name: "Publish to Trunchbull"
+  short_description: "Assess, port and publish a benchmark on Trunchbull"
+  default_prompt: "Use $trunchbull-publish-benchmark to assess whether Trunchbull can host this benchmark, then port it."

@@ -1,0 +1,44 @@
+name: Sync with trunchbull.dev
+
+# trunchbull.dev serves the same skills from
+# /.well-known/agent-skills/index.json. This check fails when the two differ.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Compare every skill with trunchbull.dev
+        run: |
+          set -euo pipefail
+          index=https://trunchbull.dev/.well-known/agent-skills/index.json
+          status=$(curl -s -o index.json -w '%{http_code}' "$index")
+          if [ "$status" = "404" ]; then
+            echo "::notice::trunchbull.dev does not serve the skills index yet."
+            exit 0
+          fi
+          test "$status" = "200"
+          jq -r '.skills[] | [.name, .url, .digest] | @tsv' index.json > skills.tsv
+          for directory in skills/*/; do
+            name=$(basename "$directory")
+            cut -f1 skills.tsv | grep -qx "$name" || { echo "::error::$name is not served by trunchbull.dev"; exit 1; }
+          done
+          while IFS=$'\t' read -r name url digest; do
+            test -d "skills/$name" || { echo "::error::trunchbull.dev serves $name, which this repository lacks"; exit 1; }
+            curl -sf "https://trunchbull.dev$url" -o "$name.tar.gz"
+            echo "${digest#sha256:}  $name.tar.gz" | sha256sum -c -
+            mkdir -p "served/$name"
+            tar -xzf "$name.tar.gz" -C "served/$name"
+            diff -r "served/$name" "skills/$name"
+          done < skills.tsv
